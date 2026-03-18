@@ -48,24 +48,11 @@ static const uint8_t device_descriptor[] = {
 };
 
 
-static const uint8_t special_hid_desc[] = { 
-  HID_USAGE_PAGE ( HID_USAGE_PAGE_DESKTOP      )                 ,
-  HID_USAGE      ( 0xff  )                 , // Needed?
-  HID_COLLECTION ( HID_COLLECTION_APPLICATION )                 ,
-    HID_REPORT_SIZE ( 8 ),
-    HID_REPORT_COUNT ( 127 ) ,
-    HID_REPORT_ID    ( 0xaa                                   )
-    HID_USAGE        ( 0xff              ) ,
-    HID_FEATURE      ( HID_DATA | HID_ARRAY | HID_ABSOLUTE    ) ,
-  HID_COLLECTION_END
-};
-
-
 static const uint8_t config_descriptor[] = {  //Mostly stolen from a USB mouse I found.
 	// configuration descriptor, USB spec 9.6.3, page 264-266, Table 9-10
 	9, 					// bLength;
 	2,					// bDescriptorType;
-	0x22, 0x00,			// wTotalLength  	
+	0x19, 0x00,			// wTotalLength
 
 	//34, 0x00, //for just the one descriptor
 	
@@ -82,18 +69,10 @@ static const uint8_t config_descriptor[] = {  //Mostly stolen from a USB mouse I
 	0,			// bInterfaceNumber (unused, would normally be used for HID)
 	0,					// bAlternateSetting
 	1,					// bNumEndpoints
-	0x03,					// bInterfaceClass (0x03 = HID)
-	0x00,					// bInterfaceSubClass
+	0xff,					// bInterfaceClass (0x03 = HID, 0xff = vendor specific)
+	0xff,					// bInterfaceSubClass
 	0xff,					// bInterfaceProtocol
 	0,					// iInterface
-
-	9,					// bLength
-	0x21,					// bDescriptorType (HID)
-	0x10,0x01,		//bcd 1.1
-	0x00, //country code
-	0x01, //Num descriptors
-	0x22, //DescriptorType[0] (HID)
-	sizeof(special_hid_desc), 0x00, //Descriptor length XXX This looks wrong!!!
 
 	7, //endpoint descriptor (For endpoint 1)
 	0x05, //Endpoint Descriptor (Must be 5)
@@ -147,7 +126,6 @@ const static struct descriptor_list_struct {
 } descriptor_list[] __attribute__((section(".rodata"))) = {
 	{0x00000100, device_descriptor, sizeof(device_descriptor)},
 	{0x00000200, config_descriptor, sizeof(config_descriptor)},
-	{0x00002200, special_hid_desc, sizeof(special_hid_desc)},
 	{0x00000300, (const uint8_t *)&string0, 4},
 	{0x04090301, (const uint8_t *)&string1, sizeof(STR_MANUFACTURER)},
 	{0x04090302, (const uint8_t *)&string2, sizeof(STR_PRODUCT)},	
